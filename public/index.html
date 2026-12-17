@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#111827" />
+    <meta
+      name="description"
+      content="Create clean, shareable short links and keep track of their clicks."
+    />
+    <title>Linklet — URL shortener</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Linklet home">
+          <span class="brand-mark" aria-hidden="true">↗</span>
+          <span>linklet</span>
+        </a>
+        <span class="topbar-note"><span class="status-dot"></span> Simple links. Useful insights.</span>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-line"></span> YOUR LINKS, MADE BETTER</p>
+            <h1 id="page-title">Small links.<br /><span>Big possibilities.</span></h1>
+            <p class="hero-description">
+              Turn long URLs into neat little links. Share them anywhere and see how they perform.
+            </p>
+          </div>
+
+          <div class="link-card">
+            <div class="card-heading">
+              <div>
+                <h2>Make a short link</h2>
+                <p>Paste a long link to get started.</p>
+              </div>
+              <span class="sparkle" aria-hidden="true">✳</span>
+            </div>
+
+            <form id="shorten-form" novalidate>
+              <label for="url-input">Destination URL</label>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">↗</span>
+                <input
+                  id="url-input"
+                  name="url"
+                  type="url"
+                  inputmode="url"
+                  autocomplete="url"
+                  placeholder="https://example.com/your-very-long-link"
+                  maxlength="2048"
+                  required
+                />
+              </div>
+              <button id="submit-button" class="primary-button" type="submit">
+                <span>Shorten link</span><span aria-hidden="true">→</span>
+              </button>
+              <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+            </form>
+
+            <section id="result-card" class="result-card" aria-live="polite" hidden>
+              <div>
+                <p class="result-label">YOUR SHORT LINK</p>
+                <a id="short-link" class="result-link" href="/"></a>
+              </div>
+              <button id="copy-button" class="copy-button" type="button">Copy link</button>
+            </section>
+          </div>
+        </section>
+
+        <section class="dashboard" aria-labelledby="links-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow"><span class="eyebrow-line"></span> YOUR WORKSPACE</p>
+              <h2 id="links-title">Recent links</h2>
+            </div>
+            <span id="link-count" class="count-pill">0 links</span>
+          </div>
+
+          <div class="stats-row" aria-label="Link statistics">
+            <article class="stat-card">
+              <span class="stat-icon stat-icon-purple" aria-hidden="true">↗</span>
+              <div><p>Links shown</p><strong id="total-links">0</strong></div>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon stat-icon-green" aria-hidden="true">⌁</span>
+              <div><p>Clicks on shown links</p><strong id="total-clicks">0</strong></div>
+            </article>
+          </div>
+
+          <div id="links-container" class="links-container">
+            <div class="loading-state" role="status">Loading your links…</div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <a class="brand footer-brand" href="/"><span class="brand-mark" aria-hidden="true">↗</span> linklet</a>
+        <p>Made for links that go places.</p>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,69 @@
+const path = require("node:path");
+const express = require("express");
+const mongoose = require("mongoose");
+const Url = require("./models/url");
+const urlRoutes = require("./routes/url");
+
+const app = express();
+const PORT = Number(process.env.PORT) || 8001;
+const MONGODB_URI =
+  process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/url_shortener";
+
+app.disable("x-powered-by");
+app.use(express.json({ limit: "10kb" }));
+app.use("/api/urls", urlRoutes);
+app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/health", (_req, res) => {
+  res.json({ status: mongoose.connection.readyState === 1 ? "ok" : "connecting" });
+});
+
+app.get("/:shortId", async (req, res) => {
+  const url = await Url.findOneAndUpdate(
+    { shortId: req.params.shortId },
+    { $push: { visitHistory: { timestamp: Date.now() } } },
+    { new: true, projection: { redirectURL: 1 } }
+  ).lean();
+
+  if (!url) {
+    return res.status(404).send("This short link does not exist.");
+  }
+
+  return res.redirect(302, url.redirectURL);
+});
+
+app.use("/api", (_req, res) => {
+  res.status(404).json({ error: "API endpoint not found." });
+});
+
+app.use((error, req, res, _next) => {
+  const status = Number.isInteger(error.status) && error.status >= 400 && error.status < 500
+    ? error.status
+    : 500;
+  if (status === 500) console.error(error);
+  if (req.path.startsWith("/api/")) {
+    const message = status === 413 ? "Request body is too large." : "Invalid JSON request body.";
+    return res.status(status).json({
+      error: status === 500 ? "Something went wrong. Please try again." : message,
+    });
+  }
+  return res.status(status).send(
+    status === 500 ? "Something went wrong. Please try again." : "Invalid request."
+  );
+});
+
+async function start() {
+  await mongoose.connect(MONGODB_URI);
+  app.listen(PORT, () => {
+    console.log(`URL shortener listening on http://localhost:${PORT}`);
+  });
+}
+
+if (require.main === module) {
+  start().catch((error) => {
+    console.error("Could not connect to MongoDB:", error.message);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { app, start };
