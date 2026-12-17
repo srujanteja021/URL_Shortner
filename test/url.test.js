@@ -64,6 +64,10 @@ test("serves the dashboard and validates, creates, lists, and redirects short li
   assert.match(created.shortId, /^[a-f0-9]{12}$/);
   assert.equal(created.shortPath, `/${created.shortId}`);
 
+  const renderedHomepage = await (await fetch(`${baseUrl}/`)).text();
+  assert.match(renderedHomepage, new RegExp(`href="/${created.shortId}"`));
+  assert.match(renderedHomepage, /id="total-links">1</);
+
   const list = await (await fetch(`${baseUrl}/api/urls`)).json();
   assert.equal(list.urls.length, 1);
   assert.equal(list.urls[0].clicks, 0);

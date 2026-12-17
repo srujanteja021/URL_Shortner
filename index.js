@@ -14,6 +14,30 @@ app.use(express.json({ limit: "10kb" }));
 app.use("/api/urls", urlRoutes);
 app.use(express.static(path.join(__dirname, "public")));
 
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+
+app.get("/", async (req, res) => {
+  const urls = await Url.find()
+    .sort({ createdAt: -1 })
+    .limit(100)
+    .select("shortId redirectURL visitHistory createdAt")
+    .lean();
+
+  const links = urls.map((url) => ({
+    shortPath: `/${url.shortId}`,
+    originalUrl: url.redirectURL,
+    clicks: url.visitHistory.length,
+    createdAt: new Date(url.createdAt).toLocaleDateString(),
+  }));
+
+  return res.render("index", {
+    origin: `${req.protocol}://${req.get("host")}`,
+    links,
+    totalClicks: links.reduce((total, link) => total + link.clicks, 0),
+  });
+});
+
 app.get("/health", (_req, res) => {
   res.json({ status: mongoose.connection.readyState === 1 ? "ok" : "connecting" });
 });

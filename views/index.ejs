@@ -84,22 +84,36 @@
               <p class="eyebrow"><span class="eyebrow-line"></span> YOUR WORKSPACE</p>
               <h2 id="links-title">Recent links</h2>
             </div>
-            <span id="link-count" class="count-pill">0 links</span>
+            <span id="link-count" class="count-pill"><%= links.length %> <%= links.length === 1 ? "link" : "links" %></span>
           </div>
 
           <div class="stats-row" aria-label="Link statistics">
             <article class="stat-card">
               <span class="stat-icon stat-icon-purple" aria-hidden="true">↗</span>
-              <div><p>Links shown</p><strong id="total-links">0</strong></div>
+              <div><p>Links shown</p><strong id="total-links"><%= links.length %></strong></div>
             </article>
             <article class="stat-card">
               <span class="stat-icon stat-icon-green" aria-hidden="true">⌁</span>
-              <div><p>Clicks on shown links</p><strong id="total-clicks">0</strong></div>
+              <div><p>Clicks on shown links</p><strong id="total-clicks"><%= totalClicks %></strong></div>
             </article>
           </div>
 
           <div id="links-container" class="links-container">
-            <div class="loading-state" role="status">Loading your links…</div>
+            <% if (links.length === 0) { %>
+              <div class="empty-state">Your links will show up here after you create one.</div>
+            <% } else { %>
+              <div class="link-row list-header">
+                <span>Short link</span><span>Destination</span><span>Clicks</span><span>Created</span>
+              </div>
+              <% links.forEach((url) => { %>
+                <article class="link-row">
+                  <a class="short-url" href="<%= url.shortPath %>" target="_blank" rel="noopener noreferrer"><%= origin %><%= url.shortPath %></a>
+                  <a class="original-url" href="<%= url.originalUrl %>" target="_blank" rel="noopener noreferrer" title="<%= url.originalUrl %>"><%= url.originalUrl %></a>
+                  <span class="click-count"><%= url.clicks %> <%= url.clicks === 1 ? "click" : "clicks" %></span>
+                  <time class="created-date"><%= url.createdAt %></time>
+                </article>
+              <% }); %>
+            <% } %>
           </div>
         </section>
       </main>

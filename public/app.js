@@ -159,5 +159,3 @@ copyButton.addEventListener("click", async () => {
     window.setTimeout(() => { copyButton.textContent = "Copy link"; }, 2000);
   }
 });
-
-loadLinks();
